@@ -15,13 +15,11 @@ h1:focus{outline:0}
 #avion{position:fixed;pointer-events:none;top:9vh;left:0;width:3rem;visibility:hidden;z-index:1}
 #avion svg{display:block;width:3rem;fill:var(--creme);transform:rotate(-6deg)}
 #avion i{position:absolute;right:2.7rem;top:1.6rem;width:45vw;height:2px;background:linear-gradient(90deg,transparent,#fff9);transform:rotate(-6deg);transform-origin:right}
-#avion.vole{visibility:visible;animation:vol 7s linear both}
 /* Secours si le Mac ne sait pas afficher l'avion en 3D (avion.js) */
 #avion.passe{visibility:visible;top:24vh;left:50%;width:min(34vw,24rem);margin-left:calc(min(34vw,24rem)/-2);z-index:1;animation:passage 7s linear both}
 #avion.passe svg{width:100%;transform:rotate(-14deg);filter:drop-shadow(0 3rem 2rem #0006)}
 #avion.passe i{display:none}
 @keyframes passage{0%{transform:translate(-85vw,34vh) scale(.35)}41%{transform:translate(0,-6vh) scale(1.25)}66%,100%{transform:translate(95vw,-46vh) scale(1.6)}}
-@keyframes vol{from{transform:translate(-20vw,9vh)}to{transform:translate(155vw,-9vh)}}
 #son{position:fixed;z-index:8;top:max(.8rem,env(safe-area-inset-top));right:.8rem;width:44px;height:44px;padding:10px;color:var(--doux)}
 #son[aria-pressed=true] .ondes{opacity:0}
 #scene{position:relative;z-index:2;min-height:100dvh;display:grid}
@@ -36,8 +34,8 @@ h1{font-weight:600;font-size:clamp(1.9rem,7.6vw,3.300rem);line-height:1.1;letter
 .accueil p{color:var(--doux);font-size:1.15rem}
 .bouton{background:var(--creme);color:#12110e;font-weight:600;font-size:1.1rem;padding:1.05rem 2.300rem;border-radius:99px;transition:transform .25s var(--ease)}
 .bouton:active{transform:scale(.95)}
-.trace{position:absolute;top:max(2.1rem,calc(env(safe-area-inset-top) + 1rem));display:flex;gap:.4rem}
-.trace i{width:1.5rem;height:3px;border-radius:3px;background:#ffffff38}.trace i.fait{background:var(--accent)}
+.trace{position:absolute;top:max(2.1rem,calc(env(safe-area-inset-top) + 1rem));display:flex;gap:min(.4rem,1.4vw)}
+.trace i{width:min(1.5rem,4vw);height:3px;border-radius:3px;background:#ffffff38}.trace i.fait{background:var(--accent)}
 .choix{width:100%;display:grid;gap:.8rem;max-width:26rem}
 .couleurs{display:flex;justify-content:center;gap:clamp(.8rem,4vw,3.500rem);max-width:none}
 .couleurs button{display:grid;gap:1rem;justify-items:center;font-weight:500}
@@ -70,12 +68,13 @@ h1{font-weight:600;font-size:clamp(1.9rem,7.6vw,3.300rem);line-height:1.1;letter
 .feuille.haut{transform-origin:bottom}.feuille.bas{transform-origin:top;transform:rotateX(90deg)}
 .apres{display:none}
 .arrive .fond{opacity:1}.arrive .paysage{transform:none}
-.arrive{justify-content:flex-start;padding-top:max(4rem,9dvh);padding-bottom:37dvh}
+.arrive{justify-content:flex-start;padding-top:max(4rem,9dvh);padding-bottom:24dvh}
 .arrive .apres{display:block;animation:monte .8s .5s var(--ease) both}
 .billet{background:var(--creme);color:#17130d;border-radius:1.200rem;padding:1.200rem 1.500rem;width:min(100%,25rem)}
+.portrait{max-width:34rem;margin:0 auto .9rem;line-height:1.4;text-wrap:balance}.portrait b{display:block;font-weight:600;font-size:1.15rem}
 .billet strong{display:block;font-size:1.45rem;font-weight:600;letter-spacing:-.02em}
 .billet ul{list-style:none;padding:.8rem 0 0;margin-top:.8rem;border-top:2px dashed #17130d40;line-height:1.65}
 .encore{position:absolute;bottom:max(.5rem,env(safe-area-inset-bottom));z-index:2;font-size:.85rem;padding:.8rem 1rem}
-@media(min-width:760px){.billet{width:auto;max-width:92vw}.billet ul{display:flex;gap:2rem}}
+@media(min-width:760px){.billet{width:auto;max-width:92vw}.billet ul{display:flex;justify-content:center;gap:2rem}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important}#avion{display:none}}
-@media(min-width:760px){.arrive{padding-top:7dvh;padding-bottom:30dvh}.paysage{height:32dvh}}
+@media(min-width:760px){.arrive{padding-top:6dvh;padding-bottom:18dvh}.tableau{--l:min(84vw/var(--n,7),19vw,6.4rem)}.portrait{max-width:46rem}.paysage{height:32dvh}}

@@ -69,23 +69,24 @@ function ecran(classe, html) {
 const decor = n => racine.style.setProperty("--p", n < 2 ? 0 : ((n - 1) / (QUESTIONS.length - 1)) ** 1.25);
 
 function accueil() {
-  Musique.taire(); Avion.arreter(); reponses = []; occupe = false; decor(0); racine.style.removeProperty("--accent"); $("#avion").classList.remove("vole", "passe");
+  Musique.taire(); Avion.arreter(); reponses = []; occupe = false; decor(0); racine.style.removeProperty("--accent"); $("#avion").classList.remove("passe");
   document.title = "Un petit jeu";
-  ecran("accueil", `<h1 tabindex="-1">Un petit jeu.</h1><p>${["Zéro", "Une", "Deux", "Trois", "Quatre", "Cinq", "Six", "Sept", "Huit", "Neuf", "Dix", "Onze", "Douze"][QUESTIONS.length]} questions. Réponds sans réfléchir.</p><button class="bouton">Commencer</button>`)
+  ecran("accueil", `<h1 tabindex="-1">Un petit jeu.</h1><p>${["Zéro", "Une", "Deux", "Trois", "Quatre", "Cinq", "Six", "Sept", "Huit", "Neuf", "Dix", "Onze", "Douze"][QUESTIONS.length]} questions pour savoir qui tu es. Réponds sans réfléchir.</p><button class="bouton">Commencer</button>`)
     .querySelector("button").onclick = () => { if (occupe) return; reveilleSon(); note(392, .5); poser(0); };
 }
 
 function poser(n) {
   const q = QUESTIONS[n]; decor(n); occupe = false; preparerMusique(n - 2);
-  if (n === QUESTIONS.length - 1) { const a = $("#avion"); a.classList.remove("vole"); void a.offsetWidth; a.classList.add("vole"); }
+  // L'ordre des réponses est tiré au sort à chaque partie.
+  const choix = q.reponses.map(r => [Math.random(), r]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
   const corps = r => q.type === "couleurs" ? `<span class="rond" style="--c:${r.couleur}"></span>${r.texte}`
     : q.type === "images" ? D.petits[r.dessin]() + (r.muet ? "" : `<span>${r.texte}</span>`) : r.texte;
-  const e = ecran("question", `<div class="trace" role="img" aria-label="Question ${n + 1} sur ${QUESTIONS.length}">${QUESTIONS.map((_, i) => `<i class="${i <= n ? "fait" : ""}"></i>`).join("")}</div><h1 tabindex="-1">${q.titre}</h1><div class="choix ${q.type}">${q.reponses.map(r => `<button${r.muet ? ` aria-label="${r.texte}"` : ""}>${corps(r)}</button>`).join("")}</div>`);
+  const e = ecran("question", `<div class="trace" role="img" aria-label="Question ${n + 1} sur ${QUESTIONS.length}">${QUESTIONS.map((_, i) => `<i class="${i <= n ? "fait" : ""}"></i>`).join("")}</div><h1 tabindex="-1">${q.titre}</h1><div class="choix ${q.type}">${choix.map(r => `<button${r.muet ? ` aria-label="${r.texte}"` : ""}>${corps(r)}</button>`).join("")}</div>`);
   e.querySelectorAll(".choix button").forEach((b, i) => b.onclick = async () => {
     if (occupe) return; occupe = true;
-    const r = q.reponses[i]; reponses.push(r.ville);
+    const r = choix[i]; reponses.push(r.ville);
     b.classList.add("pris"); b.parentNode.classList.add("a-choisi");
-    note([392, 440, 494, 523, 587, 659, 698, 784, 880][n % 9], .7);
+    note([392, 440, 494, 523, 587, 659, 698, 784, 880, 988, 1047, 1175][n % 12], .7);
     if (r.couleur) { racine.style.setProperty("--accent", r.couleur); await inonder(b.firstElementChild, r.couleur, () => poser(1)); return; }
     await pause(480);
     n + 1 < QUESTIONS.length ? poser(n + 1) : suspense();
@@ -128,18 +129,18 @@ class Volet {
 
 function suspense() {
   decor(QUESTIONS.length); passageAvion();
-  const a = $("#avion"); a.classList.remove("vole", "passe");
+  const a = $("#avion"); a.classList.remove("passe");
   if (!calme && !Avion.passer()) { void a.offsetWidth; a.classList.add("passe"); }
-  const b = ecran("", `<h1 tabindex="-1">C'est décidé.<br>Tu pars en voyage.</h1><button class="bouton">Découvrir où</button>`).querySelector("button");
+  const b = ecran("", `<h1 tabindex="-1">On sait qui tu es.<br>Et tu pars en voyage.</h1><button class="bouton">Découvrir où</button>`).querySelector("button");
   // Le bouton attend que l'avion soit passé, pour qu'on l'entende en entier.
   if (!calme) { b.style.visibility = "hidden"; setTimeout(() => { b.style.visibility = ""; b.animate({ opacity: [0, 1] }, 600); }, 4300); }
-  b.onclick = () => { if (scene.querySelector(".final")) return; reveilleSon(); faireTaireAvion(); Avion.arreter(); $("#avion").classList.remove("passe"); reveler(choisirVille(reponses)); };
+  b.onclick = () => { if (scene.querySelector(".final")) return; reveilleSon(); faireTaireAvion(); Avion.arreter(); $("#avion").classList.remove("passe"); reveler(...classer(reponses)); };
   occupe = false;
 }
 
-async function reveler(cle) {
+async function reveler(cle, seconde) {
   const v = VILLES[cle]; decor(0);
-  const e = ecran("final " + cle, `<div class="fond"></div><div class="paysage">${D.villes[cle]()}</div><h1 class="phrase" tabindex="-1">Le voyage fait pour toi, c'est…</h1><div class="tableau" aria-hidden="true"></div><div class="billet apres"><strong>28 → 31 janvier 2027</strong>À deux, ${v.ou}<ul>${v.idees.map(i => `<li>${i}</li>`).join("")}</ul></div><p role="status" style="position:absolute;clip-path:inset(50%)"></p><button class="encore apres">Rejouer</button>`);
+  const e = ecran("final " + cle, `<div class="fond"></div><div class="paysage">${D.villes[cle]()}</div><h1 class="phrase" tabindex="-1">La ville qui te ressemble, c'est…</h1><div class="tableau" aria-hidden="true"></div><div class="billet apres"><p class="portrait"><b>${v.portrait}${seconde ? ", " + VILLES[seconde].brin : ""}.</b> ${v.lien}</p><strong>28 → 31 janvier 2027</strong>À deux, ${v.ou}<ul>${v.idees.map(i => `<li>${i}</li>`).join("")}</ul></div><p role="status" style="position:absolute;clip-path:inset(50%)"></p><button class="encore apres">Rejouer</button>`);
   const t = e.querySelector(".tableau"), mot = v.nom, n = mot.length; // une case par lettre, toujours centré
   t.style.setProperty("--n", n);
   const volets = [...mot].map((_, i) => { const x = new Volet(); x.cote = (i / (n - 1) - .5) * 1.2; t.append(x.el); return x; });
